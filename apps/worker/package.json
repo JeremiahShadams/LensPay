@@ -1,0 +1,21 @@
+{
+  "name": "@lenspay/worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LensPay durable worker: OCR, chain monitoring, reconciliation and delivery jobs",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.0.0"
+  }
+}

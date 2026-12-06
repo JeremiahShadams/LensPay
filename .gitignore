@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+*.env
+.env.local
+.env.*.local
+
+# Build outputs
+.next/
+dist/
+build/
+*.tsbuildinfo
+
+# Local data / private storage (never commit images or dev DB)
+.local-data/
+uploads/
+*.db
+*.sqlite
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local npm/pnpm config (may contain machine-specific settings)
+.npmrc
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Misc
+coverage/
+.turbo/
+
+# Kit extraction working copy (not part of the product repo)
+kit_extracted/
