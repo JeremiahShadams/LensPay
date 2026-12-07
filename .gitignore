@@ -42,3 +42,10 @@ coverage/
 
 # Kit extraction working copy (not part of the product repo)
 kit_extracted/
+
+# Original engineering kit zip files (not source code)
+LensPay_Engineering_Kit.zip
+"LensPay_Engineering_Kit (1).zip"
+
+# Duplicate working directory
+push git/

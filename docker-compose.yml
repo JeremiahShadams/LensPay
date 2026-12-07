@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    container_name: lenspay-postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lenspay}
+      POSTGRES_USER: ${POSTGRES_USER:-lenspay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lenspay_local_only}
+    volumes:
+      - lenspay_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lenspay} -d ${POSTGRES_DB:-lenspay}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - lenspay
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: lenspay-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    volumes:
+      - lenspay_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - lenspay
+
+volumes:
+  lenspay_postgres_data:
+  lenspay_redis_data:
+
+networks:
+  lenspay:
+    driver: bridge
