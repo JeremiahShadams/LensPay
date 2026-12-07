@@ -104,3 +104,182 @@ export function assertValidTransition(from: string, to: string): void {
     throw new Error(`Invalid payment state transition: ${from} → ${to}`);
   }
 }
+
+function effectiveLimits(
+  mandate: Mandate | undefined,
+  config: PolicyConfig,
+): SpendingLimits {
+  if (
+    mandate &&
+    isNonNegativeIntegerString(mandate.limits.maxPaymentBaseUnits) &&
+    isNonNegativeIntegerString(mandate.limits.cumulativeBudgetBaseUnits)
+  ) {
+    return mandate.limits;
+  }
+  return config.defaultLimits;
+}
+
+/**
+ * Evaluate a verified payment request against deterministic spending policy.
+ *
+ * Rechecks critical conditions immediately before a proposal is made, as
+ * required by AGENTS.md Section 9.
+ *
+ * When no mandate is present in the context, {@link config.defaultLimits}
+ * are applied. When a mandate is explicitly set to `undefined`, the request
+ * is denied with `MANDATE_MISSING`.
+ */
+export function evaluatePayment(context: PolicyContext): PolicyEvaluation {
+  const { request, now, cumulativeSpentBaseUnits, config, mandate } = context;
+  const nowMs = new Date(now).getTime();
+  const hasMandate = 'mandate' in context;
+
+  // Mandate handling: absent → use default limits; explicitly undefined → deny.
+  let limits: SpendingLimits;
+  if (!hasMandate) {
+    limits = config.defaultLimits;
+  } else if (!mandate) {
+    return {
+      decision: 'DENY',
+      reasonCode: 'MANDATE_MISSING',
+      reasonMessage: 'No active spending mandate for this merchant and user',
+      evaluatedAt: now,
+    };
+  } else {
+    // Mandate must be active.
+    if (mandate.status !== 'active') {
+      return {
+        decision: 'DENY',
+        reasonCode: 'MANDATE_NOT_ACTIVE',
+        reasonMessage: `Mandate ${mandate.mandateId} is not active`,
+        evaluatedAt: now,
+      };
+    }
+
+    // Mandate validity window.
+    const validFromMs = new Date(mandate.validFrom).getTime();
+    const validToMs = new Date(mandate.validTo).getTime();
+    if (
+      Number.isNaN(validFromMs) ||
+      Number.isNaN(validToMs) ||
+      nowMs < validFromMs ||
+      nowMs > validToMs
+    ) {
+      return {
+        decision: 'DENY',
+        reasonCode: 'MANDATE_OUTSIDE_VALIDITY',
+        reasonMessage: `Mandate ${mandate.mandateId} is not valid at ${now}`,
+        evaluatedAt: now,
+      };
+    }
+
+    limits = mandate.limits;
+  }
+
+  // Network must be supported.
+  if (!config.supportedNetworks.includes(request.networkId)) {
+    return {
+      decision: 'DENY',
+      reasonCode: 'NETWORK_UNSUPPORTED',
+      reasonMessage: `Network ${request.networkId} is not supported`,
+      evaluatedAt: now,
+    };
+  }
+
+  // Asset must be supported (match on network, policyId and assetNameHex).
+  const assetSupported = config.supportedAssets.some(
+    (a) =>
+      a.network === request.asset.network &&
+      a.policyId === request.asset.policyId &&
+      a.assetNameHex === request.asset.assetNameHex,
+  );
+  if (!assetSupported) {
+    return {
+      decision: 'DENY',
+      reasonCode: 'ASSET_UNSUPPORTED',
+      reasonMessage: `Asset ${request.asset.policyId}.${request.asset.assetNameHex} is not supported`,
+      evaluatedAt: now,
+    };
+  }
+
+  // Amount must be a non-negative integer string and positive.
+  if (!isNonNegativeIntegerString(request.amountBaseUnits)) {
+    return {
+      decision: 'DENY',
+      reasonCode: 'INVALID_AMOUNT',
+      reasonMessage: 'amountBaseUnits must be a non-negative integer string',
+      evaluatedAt: now,
+    };
+  }
+  if (compareBaseUnits(request.amountBaseUnits, '0') <= 0) {
+    return {
+      decision: 'DENY',
+      reasonCode: 'INVALID_AMOUNT',
+      reasonMessage: 'Payment amount must be greater than zero',
+      evaluatedAt: now,
+    };
+  }
+
+  // Expiry recheck (independent of the payment-requests verifier).
+  const expiryMs = new Date(request.expiresAt).getTime();
+  if (Number.isNaN(expiryMs) || nowMs > expiryMs) {
+    return {
+      decision: 'DENY',
+      reasonCode: 'REQUEST_EXPIRED',
+      reasonMessage: `Payment request expired at ${request.expiresAt}`,
+      evaluatedAt: now,
+    };
+  }
+
+  // Per-payment amount ceiling.
+  if (!isNonNegativeIntegerString(limits.maxPaymentBaseUnits)) {
+    return {
+      decision: 'REQUIRES_REVIEW',
+      reasonCode: 'POLICY_MISCONFIGURED',
+      reasonMessage: 'No valid per-payment amount ceiling configured',
+      evaluatedAt: now,
+    };
+  }
+  if (compareBaseUnits(request.amountBaseUnits, limits.maxPaymentBaseUnits) > 0) {
+    return {
+      decision: 'DENY',
+      reasonCode: 'AMOUNT_OVER_LIMIT',
+      reasonMessage: `Amount ${request.amountBaseUnits} exceeds limit ${limits.maxPaymentBaseUnits} base units`,
+      evaluatedAt: now,
+    };
+  }
+
+  // Cumulative budget check.
+  if (!isNonNegativeIntegerString(cumulativeSpentBaseUnits)) {
+    return {
+      decision: 'REQUIRES_REVIEW',
+      reasonCode: 'POLICY_MISCONFIGURED',
+      reasonMessage: 'cumulativeSpentBaseUnits must be a non-negative integer string',
+      evaluatedAt: now,
+    };
+  }
+  const cumulativeAfter = addBaseUnits(cumulativeSpentBaseUnits, request.amountBaseUnits);
+  if (!isNonNegativeIntegerString(limits.cumulativeBudgetBaseUnits)) {
+    return {
+      decision: 'REQUIRES_REVIEW',
+      reasonCode: 'POLICY_MISCONFIGURED',
+      reasonMessage: 'No valid cumulative budget ceiling configured',
+      evaluatedAt: now,
+    };
+  }
+  if (compareBaseUnits(cumulativeAfter, limits.cumulativeBudgetBaseUnits) > 0) {
+    return {
+      decision: 'DENY',
+      reasonCode: 'CUMULATIVE_BUDGET_EXCEEDED',
+      reasonMessage: `Cumulative ${cumulativeAfter} exceeds budget ${limits.cumulativeBudgetBaseUnits} base units`,
+      evaluatedAt: now,
+    };
+  }
+
+  return {
+    decision: 'ALLOW_USER_APPROVAL',
+    reasonCode: 'OK',
+    reasonMessage: 'Payment request passes all deterministic policy checks',
+    evaluatedAt: now,
+  };
+}
