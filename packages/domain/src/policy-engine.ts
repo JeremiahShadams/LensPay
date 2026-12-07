@@ -18,6 +18,7 @@
  */
 
 import type { VerifiedPaymentRequest } from '@lenspay/contracts';
+import { canTransition } from './payment-state';
 
 export type PolicyDecision = 'ALLOW_USER_APPROVAL' | 'DENY' | 'REQUIRES_REVIEW';
 
@@ -95,4 +96,11 @@ export function addBaseUnits(a: string, b: string): string {
     throw new Error('addBaseUnits requires non-negative integer strings');
   }
   return (BigInt(a) + BigInt(b)).toString();
+}
+
+/** Assert that a payment state transition is permitted; throws otherwise. */
+export function assertValidTransition(from: string, to: string): void {
+  if (!canTransition(from as any, to as any)) {
+    throw new Error(`Invalid payment state transition: ${from} → ${to}`);
+  }
 }
