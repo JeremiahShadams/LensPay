@@ -4,7 +4,7 @@ import path from 'path';
 export default defineConfig({
   resolve: {
     alias: {
-      '@lenspay/contracts': path.resolve(import.meta.dirname, '../packages/contracts/src/index.ts'),
+      '@lenspay/contracts': path.resolve(import.meta.dirname, '../../packages/contracts/src/index.ts'),
     },
   },
   test: {

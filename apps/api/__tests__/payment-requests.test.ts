@@ -8,7 +8,10 @@ import { merchantRegistry } from '../src/merchant';
 import { PaymentRequestVerifier } from '../src/payment-requests';
 import { type MerchantSigningKey } from '../src/merchant';
 
-function buildSignedRequest(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+function buildSignedRequest(
+  overrides: Record<string, unknown> = {},
+  tamper: Record<string, unknown> = {}
+): Record<string, unknown> {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 60 * 60 * 1000).toISOString();
   const payload = {
@@ -30,11 +33,10 @@ function buildSignedRequest(overrides: Record<string, unknown> = {}): Record<str
     merchantKeyId: 'mk_test_001',
     signature: '',
   };
+  // Apply pre-sign overrides so they are covered by the signature.
   const signed = { ...payload, ...overrides };
-  // sign with the demo key pair
+  // Register a merchant with a fresh key pair (the verifier uses the global registry).
   const kp = generateKeyPair();
-  // We need a merchant with this key. The verifier uses the global registry,
-  // so register a merchant with this key pair.
   const publicKeyPem = exportPublicKeyPem(kp.publicKey);
   const key: MerchantSigningKey = {
     keyId: 'mk_test_001',
@@ -58,7 +60,9 @@ function buildSignedRequest(overrides: Record<string, unknown> = {}): Record<str
     kp
   );
   const signature = signPayload(kp.privateKey, { ...signed, signature: undefined });
-  return { ...signed, signature };
+  const result = { ...signed, signature };
+  // Apply post-sign tampering so tampered values break the signature.
+  return { ...result, ...tamper };
 }
 
 describe('PaymentRequestVerifier', () => {
@@ -87,7 +91,7 @@ describe('PaymentRequestVerifier', () => {
   });
 
   it('rejects a tampered amount (signature invalid)', () => {
-    const req = buildSignedRequest({ amountBaseUnits: '999999999' });
+    const req = buildSignedRequest({}, { amountBaseUnits: '999999999' });
     // Re-sign is not done, so signature no longer matches
     const verifier = new PaymentRequestVerifier({
       supportedNetworks: ['cardano:preprod'],
@@ -173,7 +177,7 @@ describe('PaymentRequestVerifier', () => {
   });
 
   it('rejects an invalid signature', () => {
-    const req = buildSignedRequest({ signature: 'invalid_signature' });
+    const req = buildSignedRequest({}, { signature: 'invalid_signature' });
     const verifier = new PaymentRequestVerifier({
       supportedNetworks: ['cardano:preprod'],
       supportedAssets: [{ policyId: 'demo_policy_id', assetNameHex: 'demo_asset_name_hex' }],
