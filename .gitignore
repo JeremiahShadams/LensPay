@@ -11,6 +11,9 @@ dist/
 build/
 *.tsbuildinfo
 
+# Drizzle ORM internal metadata (regenerated; migration SQL is committed)
+packages/db/drizzle/meta/
+
 # Local data / private storage (never commit images or dev DB)
 .local-data/
 uploads/
