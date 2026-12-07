@@ -186,10 +186,10 @@ export function evaluatePayment(context: PolicyContext): PolicyEvaluation {
     };
   }
 
-  // Asset must be supported (match on network, policyId and assetNameHex).
+  // Asset must be supported (match on networkId, policyId and assetNameHex).
   const assetSupported = config.supportedAssets.some(
     (a) =>
-      a.network === request.asset.network &&
+      a.network === request.networkId &&
       a.policyId === request.asset.policyId &&
       a.assetNameHex === request.asset.assetNameHex,
   );
