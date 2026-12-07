@@ -7,4 +7,4 @@
  */
 
 export * from './payment-state';
-export * from './policy';
+export * from './policy-engine';
