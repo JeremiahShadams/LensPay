@@ -5,10 +5,10 @@
   "description": "LensPay — camera-first visual agentic stablecoin payment platform",
   "scripts": {
     "dev": "echo 'Start apps individually: pnpm --dir apps/web dev, pnpm --dir apps/api dev, pnpm --dir apps/worker dev'",
-    "build": "pnpm --filter @lenspay/contracts build && pnpm --filter @lenspay/domain build && pnpm --filter @lenspay/db build && pnpm --filter @lenspay/storage build && pnpm --filter @lenspay/cardano build && pnpm --filter @lenspay/api build && pnpm --filter @lenspay/worker build && pnpm --filter @lenspay/web build",
-    "lint": "pnpm --filter @lenspay/web run lint 2>/dev/null || echo 'web lint not yet configured'",
-    "typecheck": "pnpm --filter @lenspay/contracts typecheck && pnpm --filter @lenspay/domain typecheck && pnpm --filter @lenspay/db typecheck && pnpm --filter @lenspay/storage typecheck && pnpm --filter @lenspay/cardano typecheck && pnpm --filter @lenspay/api typecheck && pnpm --filter @lenspay/worker typecheck",
-    "test": "pnpm --filter @lenspay/contracts test"
+    "build": "pnpm --filter @lenspay/contracts build && pnpm --filter @lenspay/domain build && pnpm --filter @lenspay/db build && pnpm --filter @lenspay/storage build && pnpm --filter @lenspay/cardano build && pnpm --filter @lenspay/api build && pnpm --filter @lenspay/worker build && pnpm --filter web build",
+    "lint": "pnpm --filter web run lint 2>/dev/null || echo 'web lint not yet configured'",
+    "typecheck": "pnpm --filter @lenspay/contracts typecheck && pnpm --filter @lenspay/domain typecheck && pnpm --filter @lenspay/db typecheck && pnpm --filter @lenspay/storage typecheck && pnpm --filter @lenspay/cardano typecheck && pnpm --filter @lenspay/api typecheck && pnpm --filter @lenspay/worker typecheck && pnpm --filter web typecheck",
+    "test": "pnpm --filter @lenspay/contracts test && pnpm --filter @lenspay/domain test && pnpm --filter @lenspay/api test && pnpm --filter web test && pnpm --filter @lenspay/db test && pnpm --filter @lenspay/worker test"
   },
   "devDependencies": {
     "typescript": "^5.0.0"
