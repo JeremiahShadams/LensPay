@@ -1,5 +1,6 @@
 import fastify from 'fastify';
 import cors from '@fastify/cors';
+import Redis from 'ioredis';
 import {
   generateKeyPair,
   exportPublicKeyPem,
@@ -9,6 +10,7 @@ import {
 import { merchantRegistry } from './merchant';
 import { paymentRequestVerifier } from './payment-requests';
 import { uploadService } from './uploads';
+import { initDb, healthcheck } from '@lenspay/db';
 
 export function buildApp() {
   const app = fastify({ logger: true });
@@ -17,6 +19,41 @@ export function buildApp() {
     origin: process.env.APP_BASE_URL || 'http://localhost:3000',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   });
+
+  // Initialize PostgreSQL connection
+  const databaseUrl = process.env.DATABASE_URL;
+  let dbReady = false;
+  if (databaseUrl) {
+    try {
+      initDb(databaseUrl);
+      dbReady = true;
+    } catch (err) {
+      app.log.warn(
+        { err },
+        'Failed to initialize database; /ready will report not-ready',
+      );
+    }
+  }
+
+  // Initialize Redis client
+  const redisUrl = process.env.REDIS_URL;
+  let redis: Redis | null = null;
+  let redisReady = false;
+  if (redisUrl) {
+    redis = new Redis(redisUrl, {
+      maxRetriesPerRequest: 3,
+      lazyConnect: true,
+    });
+    redis
+      .connect()
+      .then(() => {
+        redisReady = true;
+        app.log.info('Redis connected');
+      })
+      .catch((err) => {
+        app.log.warn({ err }, 'Failed to connect to Redis; /ready will report not-ready');
+      });
+  }
 
   // Seed one clearly labelled demo merchant with a test signing keypair.
   // The private key is demo-only and kept out of the repository.
@@ -50,8 +87,46 @@ export function buildApp() {
     demoKeyPair
   );
 
-  app.get('/health', async () => ({ status: 'ok', service: 'lenspay-api' }));
-  app.get('/ready', async () => ({ status: 'ready', service: 'lenspay-api' }));
+  app.get('/health', async () => ({
+    status: 'ok',
+    service: 'lenspay-api',
+  }));
+
+  app.get('/ready', async () => {
+    let dbHealth: { ok: boolean; latencyMs: number; error?: string } = {
+      ok: false,
+      latencyMs: 0,
+      error: 'not initialized',
+    };
+    let redisHealth = 'PONG';
+
+    try {
+      dbHealth = await healthcheck();
+    } catch {
+      // Database not initialized or unreachable
+    }
+
+    if (redis) {
+      try {
+        redisHealth = await redis.ping();
+      } catch {
+        redisHealth = 'ERROR';
+      }
+    } else if (redisUrl) {
+      redisHealth = 'ERROR';
+    }
+
+    const ready = dbHealth.ok && (redisHealth === 'PONG' || !redisUrl);
+
+    return {
+      status: ready ? 'ready' : 'not-ready',
+      service: 'lenspay-api',
+      dependencies: {
+        database: { ok: dbHealth.ok, latencyMs: dbHealth.latencyMs },
+        redis: { ok: redisHealth === 'PONG' },
+      },
+    };
+  });
 
   app.get('/merchants', async () => ({
     merchants: merchantRegistry.listMerchants().map((m) => ({
@@ -186,15 +261,18 @@ export function buildApp() {
 
 const app = buildApp();
 
-const port = Number(process.env.PORT) || 4000;
-const host = '0.0.0.0';
+// Only start the server when run directly, not when imported in tests.
+if (!process.env.VITEST && !process.env.NODE_ENV?.includes('test')) {
+  const port = Number(process.env.PORT) || 4000;
+  const host = '0.0.0.0';
 
-app.listen({ port, host }, (err) => {
-  if (err) {
-    app.log.error(err);
-    process.exit(1);
-  }
-  app.log.info(`LensPay API listening on http://${host}:${port}`);
-});
+  app.listen({ port, host }, (err) => {
+    if (err) {
+      app.log.error(err);
+      process.exit(1);
+    }
+    app.log.info(`LensPay API listening on http://${host}:${port}`);
+  });
+}
 
 export default app;
