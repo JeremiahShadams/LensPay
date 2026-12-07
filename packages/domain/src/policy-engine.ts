@@ -72,3 +72,27 @@ export interface PolicyContext {
    *  set to undefined, the request is denied with MANDATE_MISSING. */
   mandate?: Mandate;
 }
+
+function isNonNegativeIntegerString(value: unknown): value is string {
+  return typeof value === 'string' && /^\d+$/.test(value);
+}
+
+/** Compare two base-unit amount strings. Returns -1, 0, or 1. */
+export function compareBaseUnits(a: string, b: string): number {
+  if (!isNonNegativeIntegerString(a) || !isNonNegativeIntegerString(b)) {
+    throw new Error('compareBaseUnits requires non-negative integer strings');
+  }
+  const bigA = BigInt(a);
+  const bigB = BigInt(b);
+  if (bigA < bigB) return -1;
+  if (bigA > bigB) return 1;
+  return 0;
+}
+
+/** Add two base-unit amount strings without floating point. */
+export function addBaseUnits(a: string, b: string): string {
+  if (!isNonNegativeIntegerString(a) || !isNonNegativeIntegerString(b)) {
+    throw new Error('addBaseUnits requires non-negative integer strings');
+  }
+  return (BigInt(a) + BigInt(b)).toString();
+}
