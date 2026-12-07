@@ -8,9 +8,22 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "migrate": "echo 'migrations placeholder'"
+    "migrate": "drizzle-kit migrate",
+    "migrate:generate": "drizzle-kit generate",
+    "migrate:check": "drizzle-kit check",
+    "studio": "drizzle-kit studio",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "typescript": "^5.0.0"
+    "@types/pg": "^8.23.1",
+    "@types/node": "^20.0.0",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0"
   }
 }
