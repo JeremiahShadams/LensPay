@@ -1,8 +1,8 @@
 "use client";
 
-import { erc20Abi, TUSD8_ADDRESS } from "@aevum-kit/aevum";
-import { checkoutAbi } from "@aevum-kit/aevum";
+import { erc20Abi, TUSD8_ADDRESS, lensPayInvoiceCheckoutAbi } from "@lenspay/aevum";
 import type { Address } from "viem";
+
 import { useReadContract, useReadContracts } from "wagmi";
 import { useNetwork } from "@/lib/network";
 
@@ -16,7 +16,7 @@ export function useToken() {
   const checkoutAddress = net.checkout;
   const fromCheckout = useReadContract({
     address: checkoutAddress,
-    abi: checkoutAbi,
+    abi: lensPayInvoiceCheckoutAbi,
     functionName: "token",
     chainId: appChain.id,
     query: { enabled: Boolean(checkoutAddress) },

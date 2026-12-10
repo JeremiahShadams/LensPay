@@ -8,8 +8,8 @@
 
 export interface SpendingPolicy {
   maxPaymentBaseUnits: string;
-  allowedMerchants: `0x${string}[`;
-  allowedTokens: `0x${string}[`;
+  allowedMerchants: `0x${string}`[];
+  allowedTokens: `0x${string}`[];
   allowedNetworks: number[];
   remainingBudgetBaseUnits: string;
 }
@@ -27,7 +27,7 @@ export function evaluatePaymentPolicy(
   now: number
 ): PolicyEvaluation {
   // Amount must be positive
-  if (!/^\d+$/.test(quote.amount) || BigInt(quote.amount) <= 0n) {
+  if (!/^\d+$/.test(quote.amount) || BigInt(quote.amount) <= BigInt(0)) {
     return {
       decision: "DENY",
       reasonCode: "INVALID_AMOUNT",
@@ -90,7 +90,7 @@ export function evaluatePaymentPolicy(
 export function defaultPolicy(): SpendingPolicy {
   return {
     maxPaymentBaseUnits: "10000000", // 10 tUSD8
-    allowedMerchants: [],
+    allowedMerchants: [] as `0x${string}`[],
     allowedTokens: [
       "0x456569838f1d43009A91ebA4263147Afd7233483" as `0x${string}`,
     ],

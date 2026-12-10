@@ -1,15 +1,9 @@
 "use client";
 
-import { useSession, type WagmiProviderConfig } from "wagmi";
-import { createWagmiConfig } from "@/lib/wagmi";
-import { createRainbowKitConfig, rainbowKitWallets } from "@/lib/rainbowkit";
-import { RainbowKitProvider, theme } from "@rainbow-me/rainbowkit";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import "@/app/globals.css";
 
-const wagmiConfig = createWagmiConfig();
-const rainbowKitConfig = createRainbowKitConfig();
 const queryClient = new QueryClient();
 
 export const metadata = {
@@ -33,14 +27,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased">
         <QueryClientProvider client={queryClient}>
-          <RainbowKitProvider
-            wallets={rainbowKitWallets({ appName: "LensPay" })}
-            projectId={process.env.NEXT_PUBLIC_WC_PROJECT_ID || "demo"}
-            chains={[44005]}
-            theme={theme}
-          >
-            {children}
-          </RainbowKitProvider>
+          {children}
         </QueryClientProvider>
       </body>
     </html>

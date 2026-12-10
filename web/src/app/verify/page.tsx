@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import { parseAbi, Address } from "viem";
+import type { Address } from "viem";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { lensPayInvoiceCheckoutAbi, TUSD8_ADDRESS } from "@lenspay/aevum";

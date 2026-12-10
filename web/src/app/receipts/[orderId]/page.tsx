@@ -1,6 +1,6 @@
 "use client";
 
-import { addressUrl, checkoutAbi, txUrl } from "@aevum-kit/aevum";
+import { addressUrl, txUrl, lensPayInvoiceCheckoutAbi as checkoutAbi } from "@lenspay/aevum";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { formatUnits, isHash, isHex, parseEventLogs, parseUnits, type Hex } from "viem";

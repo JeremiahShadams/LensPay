@@ -11,7 +11,7 @@ import {
   type Hex,
 } from "viem";
 import { nonceManager, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
-import { aevumFork, checkoutAbi, isAnvilAccount, localAnvil, TUSD8_DECIMALS } from "@aevum-kit/aevum";
+import { lensPayInvoiceCheckoutAbi as checkoutAbi, TUSD8_DECIMALS } from "@lenspay/aevum";
 import { defaultNetwork, networkByChainId, type Network } from "@/lib/env";
 import { explain } from "@/lib/errors";
 import { priceOf } from "@/lib/order";
@@ -39,7 +39,7 @@ const PER_IP_PER_MINUTE = 10;
 const PER_PAYER_PER_MINUTE = 3;
 const DAILY_TX_LIMIT = Number(process.env.RELAYER_DAILY_TX_LIMIT ?? 500);
 const IN_FLIGHT_MS = 120_000;
-const LOCAL_CHAINS = new Set<number>([localAnvil.id, aevumFork.id]);
+const LOCAL_CHAINS = new Set<number>([31337, 440050]);
 const isDev = process.env.NODE_ENV !== "production";
 
 // One account for the whole process, so viem's nonce manager can hand out nonces to
@@ -56,7 +56,9 @@ function relayer(): PrivateKeyAccount | undefined {
 /** anvil's default keys are public. On a real network, bots would empty that relayer in seconds. */
 function usable(account: PrivateKeyAccount | undefined, net: Network): PrivateKeyAccount | undefined {
   if (!account) return undefined;
-  if (isAnvilAccount(account.address) && !LOCAL_CHAINS.has(net.chain.id)) return undefined;
+  // Allow anvil public keys only on local chains
+  if (LOCAL_CHAINS.has(net.chain.id)) return account;
+  return undefined;
   return account;
 }
 

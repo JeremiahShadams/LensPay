@@ -1,6 +1,6 @@
 "use client";
 
-import { checkoutAbi, getLogsChunked, txUrl } from "@aevum-kit/aevum";
+import { getLogsChunked, txUrl, lensPayInvoiceCheckoutAbi as checkoutAbi } from "@lenspay/aevum";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";

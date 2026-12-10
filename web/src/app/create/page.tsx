@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from "react";
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import { parseEther, encodeAbiParameters, Address } from "viem";
+import { parseEther, encodeAbiParameters } from "viem";
+import type { Address } from "viem";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { TUSD8_ADDRESS } from "@/lib/contract";
@@ -19,7 +20,7 @@ export default function CreateInvoice() {
   const [, { isLoading: isConfirming }] = useWaitForTransactionReceipt({ hash });
 
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
-  [signer, setSigner] = useState<Address | undefined>(address);
+  const [signer, setSigner] = useState<Address | undefined>(address);
 
   const generateQuote = useCallback(async () => {
     if (!address) return;

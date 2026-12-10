@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 export default function Home() {
   const { address, isConnected, chainId } = useAccount();
-  const { connect } = useConnect();
+  const { connectAsync } = useConnect();
   const { disconnect } = useDisconnect();
   const [error, setError] = useState<string | null>(null);
 
@@ -22,7 +22,14 @@ export default function Home() {
             </CardDescription>
           </CardHeader>
           <CardFooter className="flex justify-center">
-            <Button onClick={() => connect({ chains: [44005] })} variant="destructive">
+            <Button
+              onClick={() => {
+                connectAsync({ chainId: 44005 }).catch(() => {
+                  setError("Failed to switch network");
+                });
+              }}
+              variant="destructive"
+            >
               Switch to Aevum Testnet
             </Button>
           </CardFooter>
@@ -54,7 +61,7 @@ export default function Home() {
               <Button
                 onClick={() => {
                   setError(null);
-                  connect({ chains: [44005] }).catch(() => {
+                  connectAsync({ chainId: 44005 }).catch(() => {
                     setError("Failed to connect wallet");
                   });
                 }}

@@ -47,11 +47,23 @@ export function invoiceQuoteDomain(chainId: number, verifyingContract: `0x${stri
 }
 
 export function generateInvoiceId(): `0x${string}` {
-  return `0x${crypto.randomBytes(32).toString("hex")}` as `0x${string}`;
+  const bytes = new Uint8Array(32);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 32; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return `0x${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}` as `0x${string}`;
 }
 
 export function generateNonce(): `0x${string}` {
-  return `0x${crypto.randomBytes(32).toString("hex")}` as `0x${string}`;
+  const bytes = new Uint8Array(32);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 32; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return `0x${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}` as `0x${string}`;
 }
 
 export function amountToBaseUnits(amount: string, decimals: number): string {

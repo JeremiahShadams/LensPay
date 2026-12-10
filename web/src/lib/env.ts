@@ -1,5 +1,5 @@
 import { isAddress, type Address, type Chain } from "viem";
-import { aevumFork, aevumTestnet, localAnvil } from "@aevum-kit/aevum";
+import { aevumFork, aevumTestnet, localAnvil } from "@lenspay/aevum";
 
 export type NetworkKey = "aevum" | "fork" | "local";
 

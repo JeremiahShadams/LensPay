@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { links, TUSD8_ADDRESS } from "@aevum-kit/aevum";
+import { links, TUSD8_ADDRESS } from "@lenspay/aevum";
 import { GitHubIcon } from "@/components/Icons";
 import { repoUrl } from "@/lib/env";
 

@@ -21,7 +21,7 @@ export default function ScanInvoice() {
       const result = await decodeQRFromFile(file);
       const validation = validateScannedInvoice(result);
       if (!validation.valid) {
-        setError(validation.error);
+        setError(validation.error ?? "Invalid invoice");
         return;
       }
       setScanned(result);

@@ -1,6 +1,7 @@
 "use client";
 
-import { authorizationWindow, checkoutAbi, checkoutTypedData, erc20Abi, txUrl } from "@aevum-kit/aevum";
+import { authorizationWindow, checkoutTypedData, erc20Abi, txUrl } from "@lenspay/aevum";
+import { lensPayInvoiceCheckoutAbi as checkoutAbi } from "@lenspay/aevum";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";

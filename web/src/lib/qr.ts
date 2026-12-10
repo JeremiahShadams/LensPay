@@ -5,7 +5,7 @@
  * transfer, and decodes scanned QR codes back into invoice quotes.
  */
 
-import { QRCodeCanvas } from "@zxing/browser";
+import { BrowserQRCodeReader } from "@zxing/browser";
 import QRCode from "qrcode";
 
 export interface ScannedInvoice {
@@ -47,25 +47,33 @@ export async function encodeInvoiceQR(
     expiration,
     payer,
     nonce,
-    signature: { v, r, s },
+    signature: { v: signature.v, r: signature.r, s: signature.s },
   });
   return QRCode.toDataURL(payload, { width: 400, margin: 2 });
 }
 
 /**
- * Decode a QR code from an image file or blob.
+ * Decode a QR code from an image file.
  */
 export async function decodeQRFromFile(file: File): Promise<ScannedInvoice> {
-  const reader = new FileReader();
-  const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
-    reader.onload = () => resolve(reader.result as ArrayBuffer);
-    reader.onerror = reject;
-    reader.readAsArrayBuffer(file);
+  const arrayBuffer = await file.arrayBuffer();
+  const uint8Array = new Uint8Array(arrayBuffer);
+
+  // Create a bitmap from the raw bytes for the zxing reader
+  const blob = new Blob([uint8Array], { type: file.type });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.src = url;
+
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = reject;
   });
 
-  const uint8Array = new Uint8Array(arrayBuffer);
-  const codec = new QRCodeCanvas();
-  const result = await codec.decodeFromUint8Array(uint8Array);
+  const codec = new BrowserQRCodeReader();
+  const result = await codec.decodeFromImageElement(img as unknown as HTMLImageElement);
+
+  URL.revokeObjectURL(url);
 
   if (!result) {
     throw new Error("No QR code found in image");
@@ -80,9 +88,26 @@ export async function decodeQRFromFile(file: File): Promise<ScannedInvoice> {
 export async function decodeQRFromImageData(
   imageData: ImageData
 ): Promise<ScannedInvoice | null> {
-  const codec = new QRCodeCanvas();
+  const codec = new BrowserQRCodeReader();
   try {
-    const result = await codec.decodeFromImageData(imageData);
+    // Convert ImageData to a data URL image for the zxing reader
+    const canvas = document.createElement("canvas");
+    canvas.width = imageData.width;
+    canvas.height = imageData.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.putImageData(imageData, 0, 0);
+
+    const dataUrl = canvas.toDataURL("image/png");
+    const img = new Image();
+    img.src = dataUrl;
+
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = reject;
+    });
+
+    const result = await codec.decodeFromImageElement(img as unknown as HTMLImageElement);
     if (!result) return null;
     return parseInvoiceQR(result.getText());
   } catch {
@@ -116,7 +141,12 @@ function parseInvoiceQR(text: string): ScannedInvoice {
   }
 
   const { signature } = payload;
-  if (!signature || typeof signature.v !== "number" || !signature.r || !signature.s) {
+  if (
+    !signature ||
+    typeof signature.v !== "number" ||
+    typeof signature.r !== "string" ||
+    typeof signature.s !== "string"
+  ) {
     throw new Error("Invalid signature in QR payload");
   }
 
@@ -157,7 +187,7 @@ export function validateScannedInvoice(scanned: ScannedInvoice): { valid: boolea
   if (!/^0x[0-9a-fA-F]{40}$/.test(quote.token)) {
     return { valid: false, error: "Invalid token address" };
   }
-  if (!/^\d+$/.test(quote.amount) || BigInt(quote.amount) <= 0n) {
+  if (!/^\d+$/.test(quote.amount) || BigInt(quote.amount) <= BigInt("0")) {
     return { valid: false, error: "Invalid amount" };
   }
   if (!quote.expiration || quote.expiration <= Date.now() / 1000) {
