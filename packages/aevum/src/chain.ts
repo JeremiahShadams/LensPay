@@ -51,6 +51,43 @@ export const aevumFork = defineChain({
 /** Largest block range a single eth_getLogs call may cover on Aevum. */
 export const MAX_LOG_RANGE = 1000n;
 
+/**
+ * Reads logs in chunks of at most MAX_LOG_RANGE blocks, since Aevum's RPC
+ * serves at most 1,000 blocks per eth_getLogs call.
+ */
+export async function getLogsChunked(
+  client: any,
+  params: {
+    address: `0x${string}`;
+    event: any;
+    args?: any;
+    fromBlock: bigint;
+    toBlock: bigint;
+    onProgress?: (done: bigint, total: bigint) => void;
+  }
+) {
+  const { address, event, args, fromBlock, toBlock, onProgress } = params;
+  const allLogs: any[] = [];
+  let from = fromBlock;
+
+  while (from <= toBlock) {
+    const to = from + MAX_LOG_RANGE - 1n;
+    const chunkTo = to > toBlock ? toBlock : to;
+    const logs = await client.getLogs({
+      address,
+      event,
+      args,
+      fromBlock: from,
+      toBlock: chunkTo,
+    });
+    allLogs.push(...logs);
+    from = chunkTo + 1n;
+    onProgress?.(from - fromBlock, toBlock - fromBlock + 1n);
+  }
+
+  return allLogs;
+}
+
 export const links = {
   explorer: "https://explorer-test.qday.info",
   faucetWeb: "https://faucet.qday.info/en",

@@ -1,4 +1,6 @@
-import { parseAbi, type Address } from "viem";
+import { parseAbi } from "viem";
+
+export type Address = `0x${string}`;
 
 /** tUSD8 on Aevum testnet: a USDC-style token (FiatTokenV2) with 6 decimals, EIP-2612 and EIP-3009. */
 export const TUSD8_ADDRESS: Address = "0x456569838f1d43009A91ebA4263147Afd7233483";

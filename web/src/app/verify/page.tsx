@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import type { Address } from "viem";
+import type { Address } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { lensPayInvoiceCheckoutAbi, TUSD8_ADDRESS } from "@lenspay/aevum";
@@ -13,7 +13,7 @@ export default function VerifyInvoice() {
   const [scanData, setScanData] = useState<any>(null);
   const { address } = useAccount();
 
-  const [query] = useReadContract({
+  const query = useReadContract({
     address: process.env.NEXT_PUBLIC_CHECKOUT_AEVUM as Address,
     abi: lensPayInvoiceCheckoutAbi,
     functionName: "quoteOf",
@@ -21,7 +21,7 @@ export default function VerifyInvoice() {
     enabled: Boolean(invoiceId),
   });
 
-  const [isPaid, { refetch: refetchPaid }] = useReadContract({
+  const isPaid = useReadContract({
     address: process.env.NEXT_PUBLIC_CHECKOUT_AEVUM as Address,
     abi: lensPayInvoiceCheckoutAbi,
     functionName: "isPaid",

@@ -2,8 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import { parseEther, encodeAbiParameters } from "viem";
-import type { Address } from "viem";
+import type { Address } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { TUSD8_ADDRESS } from "@/lib/contract";
@@ -16,8 +15,8 @@ export default function CreateInvoice() {
   const [expiryHours, setExpiryHours] = useState("24");
   const [payer, setPayer] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-  [, { data: hash, isPending, error }] = useWriteContract();
-  const [, { isLoading: isConfirming }] = useWaitForTransactionReceipt({ hash });
+  const { data: hash, isPending, error } = useWriteContract();
+  const { isLoading: isConfirming } = useWaitForTransactionReceipt({ hash });
 
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const [signer, setSigner] = useState<Address | undefined>(address);

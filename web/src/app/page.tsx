@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
+import { injected } from "wagmi/connectors";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+
+const injectedConnector = injected();
 
 export default function Home() {
   const { address, isConnected, chainId } = useAccount();
@@ -24,7 +27,7 @@ export default function Home() {
           <CardFooter className="flex justify-center">
             <Button
               onClick={() => {
-                connectAsync({ chainId: 44005 }).catch(() => {
+                connectAsync({ connector: injectedConnector, chainId: 44005 }).catch(() => {
                   setError("Failed to switch network");
                 });
               }}
@@ -61,7 +64,7 @@ export default function Home() {
               <Button
                 onClick={() => {
                   setError(null);
-                  connectAsync({ chainId: 44005 }).catch(() => {
+                  connectAsync({ connector: injectedConnector, chainId: 44005 }).catch(() => {
                     setError("Failed to connect wallet");
                   });
                 }}

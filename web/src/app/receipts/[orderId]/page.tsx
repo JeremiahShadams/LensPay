@@ -3,7 +3,7 @@
 import { addressUrl, txUrl, lensPayInvoiceCheckoutAbi as checkoutAbi } from "@lenspay/aevum";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { formatUnits, isHash, isHex, parseEventLogs, parseUnits, type Hex } from "viem";
+import { formatUnits, isHash, isHex, parseEventLogs, parseUnits } from "viem";
 import { useReadContract, useTransactionReceipt } from "wagmi";
 import { useToken } from "@/components/useToken";
 import { networkByChainId } from "@/lib/env";
@@ -11,6 +11,8 @@ import { useNetwork } from "@/lib/network";
 import { orderLabel, priceOf } from "@/lib/order";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
+
+export type Hex = `0x${string}`;
 
 export default function ReceiptPage() {
   const { net: appNet } = useNetwork();
@@ -57,7 +59,7 @@ export default function ReceiptPage() {
   const paidLog =
     receipt.data && checkoutAddress
       ? parseEventLogs({ abi: checkoutAbi, logs: receipt.data.logs, eventName: "Paid" }).find(
-          (l) => l.address.toLowerCase() === checkoutAddress.toLowerCase() && l.args.orderId.toLowerCase() === orderId.toLowerCase(),
+          (l: any) => l.address.toLowerCase() === checkoutAddress.toLowerCase() && l.args.orderId.toLowerCase() === orderId.toLowerCase(),
         )
       : undefined;
   const txMatches = Boolean(paidLog);

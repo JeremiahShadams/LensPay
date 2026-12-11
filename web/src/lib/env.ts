@@ -1,5 +1,18 @@
-import { isAddress, type Address, type Chain } from "viem";
-import { aevumFork, aevumTestnet, localAnvil } from "@lenspay/aevum";
+// Local type definitions - viem 2.58.10 has broken type declarations
+// (package.json types field points to non-existent ./_types/index.d.ts)
+export type Address = `0x${string}`;
+
+export type Chain = {
+  id: number;
+  name: string;
+  nativeCurrency: { name: string; symbol: string; decimals: number };
+  rpcUrls: { default: { http: string[] } };
+  testnet?: boolean;
+};
+
+export function isAddress(value: string): value is Address {
+  return /^0x[0-9a-fA-F]{40}$/.test(value);
+}
 
 export type NetworkKey = "aevum" | "fork" | "local";
 
@@ -16,15 +29,23 @@ export interface Network {
   hasExplorer: boolean;
 }
 
-const address = (v: string | undefined): Address | undefined => (v && isAddress(v.trim()) ? (v.trim() as Address) : undefined);
-const block = (v: string | undefined): bigint | undefined => (v && /^\d+$/.test(v.trim()) ? BigInt(v.trim()) : undefined);
+const address = (v: string | undefined): Address | undefined =>
+  v && isAddress(v.trim()) ? (v.trim() as Address) : undefined;
+const block = (v: string | undefined): bigint | undefined =>
+  v && /^\d+$/.test(v.trim()) ? BigInt(v.trim()) : undefined;
 
 // NEXT_PUBLIC_* values must be written out in full so Next.js can inline them into the browser bundle.
 const all: Record<NetworkKey, Network> = {
   aevum: {
     key: "aevum",
     label: "Aevum testnet",
-    chain: aevumTestnet,
+    chain: {
+      id: 44005,
+      name: "QDay Aevum Testnet",
+      nativeCurrency: { name: "Test QDAY", symbol: "tQDAY", decimals: 18 },
+      rpcUrls: { default: { http: ["https://rpc-test.qday.info"] } },
+      testnet: true,
+    },
     checkout: address(process.env.NEXT_PUBLIC_CHECKOUT_AEVUM),
     deployBlock: block(process.env.NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM),
     hasExplorer: true,
@@ -32,7 +53,13 @@ const all: Record<NetworkKey, Network> = {
   fork: {
     key: "fork",
     label: "Local fork",
-    chain: aevumFork,
+    chain: {
+      id: 440050,
+      name: "Aevum fork (local)",
+      nativeCurrency: { name: "Test QDAY", symbol: "tQDAY", decimals: 18 },
+      rpcUrls: { default: { http: ["http://127.0.0.1:8555"] } },
+      testnet: true,
+    },
     checkout: address(process.env.NEXT_PUBLIC_CHECKOUT_FORK),
     deployBlock: block(process.env.NEXT_PUBLIC_DEPLOY_BLOCK_FORK),
     hasExplorer: false,
@@ -40,7 +67,13 @@ const all: Record<NetworkKey, Network> = {
   local: {
     key: "local",
     label: "Local anvil",
-    chain: localAnvil,
+    chain: {
+      id: 31337,
+      name: "Local (anvil)",
+      nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+      rpcUrls: { default: { http: ["http://127.0.0.1:8545"] } },
+      testnet: true,
+    },
     checkout: address(process.env.NEXT_PUBLIC_CHECKOUT_LOCAL),
     deployBlock: undefined,
     hasExplorer: false,

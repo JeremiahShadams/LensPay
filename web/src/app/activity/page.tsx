@@ -4,7 +4,7 @@ import { getLogsChunked, txUrl, lensPayInvoiceCheckoutAbi as checkoutAbi } from 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { formatUnits, getAbiItem, type PublicClient } from "viem";
+import { formatUnits, getAbiItem } from "viem";
 import { useAccount, usePublicClient } from "wagmi";
 import { useToken } from "@/components/useToken";
 import { useNetwork } from "@/lib/network";
@@ -22,7 +22,7 @@ export default function ActivityPage() {
   const checkoutAddress = net.checkout;
   const deployBlock = net.deployBlock;
   const hasExplorer = net.hasExplorer;
-  const client = usePublicClient({ chainId: appChain.id }) as PublicClient | undefined;
+  const client = usePublicClient({ chainId: appChain.id });
   const { address } = useAccount();
   const token = useToken();
   const [windowSize, setWindowSize] = useState(5_000n);

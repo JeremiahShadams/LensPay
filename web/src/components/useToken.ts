@@ -1,7 +1,7 @@
 "use client";
 
 import { erc20Abi, TUSD8_ADDRESS, lensPayInvoiceCheckoutAbi } from "@lenspay/aevum";
-import type { Address } from "viem";
+import type { Address } from "@/lib/env";
 
 import { useReadContract, useReadContracts } from "wagmi";
 import { useNetwork } from "@/lib/network";

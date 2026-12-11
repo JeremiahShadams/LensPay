@@ -8,13 +8,14 @@ import {
   isHex,
   parseSignature,
   parseUnits,
-  type Hex,
 } from "viem";
-import { nonceManager, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
+import { nonceManager, privateKeyToAccount } from "viem/accounts";
 import { lensPayInvoiceCheckoutAbi as checkoutAbi, TUSD8_DECIMALS } from "@lenspay/aevum";
 import { defaultNetwork, networkByChainId, type Network } from "@/lib/env";
 import { explain } from "@/lib/errors";
 import { priceOf } from "@/lib/order";
+
+export type Hex = `0x${string}`;
 
 /**
  * The relayer behind "Gasless" checkout. The buyer only signs; this route submits
@@ -44,8 +45,8 @@ const isDev = process.env.NODE_ENV !== "production";
 
 // One account for the whole process, so viem's nonce manager can hand out nonces to
 // concurrent requests without two transactions colliding.
-let cachedAccount: PrivateKeyAccount | null | undefined;
-function relayer(): PrivateKeyAccount | undefined {
+let cachedAccount: any = undefined;
+function relayer(): any {
   if (cachedAccount !== undefined) return cachedAccount ?? undefined;
   const raw = process.env.RELAYER_PRIVATE_KEY?.trim();
   const key = (raw?.startsWith("0x") ? raw : `0x${raw ?? ""}`) as Hex;
@@ -54,7 +55,7 @@ function relayer(): PrivateKeyAccount | undefined {
 }
 
 /** anvil's default keys are public. On a real network, bots would empty that relayer in seconds. */
-function usable(account: PrivateKeyAccount | undefined, net: Network): PrivateKeyAccount | undefined {
+function usable(account: any, net: Network): any {
   if (!account) return undefined;
   // Allow anvil public keys only on local chains
   if (LOCAL_CHAINS.has(net.chain.id)) return account;
@@ -158,7 +159,7 @@ export async function POST(req: Request) {
   ) {
     return fail("Malformed payment request.");
   }
-  if (BigInt(amount) !== parseUnits(priceOf(orderId), TUSD8_DECIMALS)) return fail("The amount doesn't match this order's price.");
+  if (BigInt(amount) !== parseUnits(priceOf(orderId as Hex), TUSD8_DECIMALS)) return fail("The amount doesn't match this order's price.");
   const now = BigInt(Math.floor(Date.now() / 1000));
   if (BigInt(validBefore) > now + MAX_WINDOW_SECONDS) return fail("Signature window is too long (max 1 hour).");
   if (limited(`payer:${from.toLowerCase()}`, PER_PAYER_PER_MINUTE)) return fail("Too many payments from this address. Wait a minute.", 429);
@@ -201,7 +202,7 @@ export async function POST(req: Request) {
   } catch (e) {
     inFlight.delete(flightKey);
     // Out of gas here means the RELAYER is out of gas, not the buyer.
-    if (e instanceof BaseError && /insufficient funds/i.test(e.message)) {
+    if (e instanceof BaseError && /insufficient funds/i.test((e as Error).message)) {
       console.error("[relay] relayer is out of gas", account.address);
       return fail("The relayer is out of gas. Use Standard mode for now.", 503);
     }

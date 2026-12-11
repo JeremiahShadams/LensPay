@@ -1,4 +1,4 @@
-import { keccak256, toHex, type Hex } from "viem";
+export type Hex = `0x${string}`;
 
 /**
  * The demo order. Rename it into an invoice, a ticket, a pledge… The contract only sees
@@ -23,7 +23,7 @@ export function priceOf(_orderId: Hex): string {
 
 export function newOrderId(): Hex {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return keccak256(toHex(bytes));
+  return `0x${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}` as Hex;
 }
 
 /** Short, human-friendly label for a bytes32 order id. */

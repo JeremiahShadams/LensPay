@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useReadContract, useAccount } from "wagmi";
-import { Address } from "viem";
+import type { Address } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { lensPayInvoiceCheckoutAbi } from "@lenspay/aevum";
@@ -13,7 +13,7 @@ export default function ReceiptPage() {
   const [status, setStatus] = useState<string>("submitted");
   const { address } = useAccount();
 
-  const [query] = useReadContract({
+  const query = useReadContract({
     address: process.env.NEXT_PUBLIC_CHECKOUT_AEVUM as Address,
     abi: lensPayInvoiceCheckoutAbi,
     functionName: "paymentOf",
@@ -21,7 +21,7 @@ export default function ReceiptPage() {
     enabled: Boolean(invoiceId),
   });
 
-  const [isPaid] = useReadContract({
+  const isPaid = useReadContract({
     address: process.env.NEXT_PUBLIC_CHECKOUT_AEVUM as Address,
     abi: lensPayInvoiceCheckoutAbi,
     functionName: "isPaid",

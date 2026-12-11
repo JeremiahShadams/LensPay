@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import type { Address } from "viem";
+import type { Address } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { lensPayInvoiceCheckoutAbi, TUSD8_ADDRESS } from "@lenspay/aevum";
@@ -14,7 +14,7 @@ export default function PaymentProposal() {
   const { address } = useAccount();
   const [policyDecision, setPolicyDecision] = useState<{ decision: string; reasonCode: string; reasonMessage: string } | null>(null);
 
-  const [query] = useReadContract({
+  const query = useReadContract({
     address: process.env.NEXT_PUBLIC_CHECKOUT_AEVUM as Address,
     abi: lensPayInvoiceCheckoutAbi,
     functionName: "quoteOf",
@@ -22,7 +22,7 @@ export default function PaymentProposal() {
     enabled: Boolean(invoiceId),
   });
 
-  const [isPaid] = useReadContract({
+  const isPaid = useReadContract({
     address: process.env.NEXT_PUBLIC_CHECKOUT_AEVUM as Address,
     abi: lensPayInvoiceCheckoutAbi,
     functionName: "isPaid",
@@ -30,8 +30,8 @@ export default function PaymentProposal() {
     enabled: Boolean(invoiceId),
   });
 
-  const [writeContract, { isPending: isWriting }] = useWriteContract();
-  const [, { isLoading: isConfirming }] = useWaitForTransactionReceipt();
+  const { writeContract, isPending: isWriting } = useWriteContract();
+  const { isLoading: isConfirming } = useWaitForTransactionReceipt();
 
   useEffect(() => {
     if (typeof window !== "undefined") {

@@ -1,11 +1,10 @@
 "use client";
 
-import { authorizationWindow, checkoutTypedData, erc20Abi, txUrl } from "@lenspay/aevum";
-import { lensPayInvoiceCheckoutAbi as checkoutAbi } from "@lenspay/aevum";
+import { erc20Abi, txUrl, lensPayInvoiceCheckoutAbi as checkoutAbi } from "@lenspay/aevum";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { parseUnits, type Hash, type Hex } from "viem";
+import { parseUnits } from "viem";
 import { useAccount, useConfig, useReadContract } from "wagmi";
 import { readContract, signTypedData, simulateContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
 import { CheckIcon } from "@/components/Icons";
@@ -13,6 +12,39 @@ import { useToken } from "@/components/useToken";
 import { useNetwork } from "@/lib/network";
 import { explain } from "@/lib/errors";
 import { demoOrder, newOrderId, orderLabel, short } from "@/lib/order";
+
+export type Address = `0x${string}`;
+export type Hex = `0x${string}`;
+export type Hash = `0x${string}`;
+
+function authorizationWindow(seconds: number) {
+  const now = Math.floor(Date.now() / 1000);
+  return { validAfter: now, validBefore: now + seconds };
+}
+
+function checkoutTypedData(chainId: number, token: Address, args: { from: Address; to: Address; value: bigint; validAfter: number; validBefore: number; nonce: bigint }) {
+  return {
+    types: {
+      EIP712Domain: [
+        { name: "name", type: "string" },
+        { name: "version", type: "string" },
+        { name: "chainId", type: "uint256" },
+        { name: "verifyingContract", type: "address" },
+      ],
+      ReceiveWithAuthorization: [
+        { name: "from", type: "address" },
+        { name: "to", type: "address" },
+        { name: "value", type: "uint256" },
+        { name: "validAfter", type: "uint256" },
+        { name: "validBefore", type: "uint256" },
+        { name: "nonce", type: "bytes32" },
+      ],
+    },
+    primaryType: "ReceiveWithAuthorization",
+    domain: { name: "tUSD8", version: "2", chainId, verifyingContract: token },
+    message: args,
+  };
+}
 
 type Mode = "gasless" | "standard";
 type Phase = "idle" | "working" | "done" | "error";
