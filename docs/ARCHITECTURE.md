@@ -70,6 +70,18 @@ PostgreSQL is the source of truth for application entities and workflow state. S
 
 Define a narrow `ChainAdapter` interface for operations the application actually needs, such as network metadata, payment transaction construction, transaction submission, transaction lookup and payment event discovery. Keep the first implementation Cardano-specific. Do not conceal eUTxO, asset-ID, wallet-signing or confirmation semantics. Add a second chain only after Cardano works end to end and only by implementing contract-tested adapter behaviour.
 
+### Dual-chain architectural preparation (future EVM, not MVP)
+
+The long-term product vision includes EVM-compatible networks, with QDay Aevum as the initial planned EVM integration. To prepare for this without violating MVP scope:
+
+- **Shared domain concepts** (users, merchants, invoice documents, private drafts, payment requests, payment intents, transactions, settlement evidence, audit records) are designed to be chain-agnostic where possible.
+- **Chain-specific concepts and operations must remain separate.** The Cardano implementation retains its own CIP-30 wallet integration, eUTxO transaction construction, native asset identity (network + policy ID + asset name hex), fee/collateral handling, transaction submission, and settlement evidence.
+- A future EVM adapter must independently own EIP-1193 wallet integration, viem clients, EVM network identity, ERC-20 token identity (network + contract address), approval/payment operations, EVM transaction receipts, event decoding, and contract-state verification.
+- No lowest-common-denominator transaction interface hides meaningful differences between chains.
+- The `ChainAdapter` interface is Cardano-specific for MVP. A second chain adapter is added only after Cardano works end to end and only by implementing contract-tested adapter behaviour.
+
+**MVP restriction:** Do not introduce viem, `window.ethereum`, EVM contract addresses, ERC-20 approval/payment, or EVM settlement verification into the Cardano MVP. Do not claim dual-chain support exists.
+
 ## 5. Payment state and consistency
 
 The backend manages payment workflow state; the blockchain provides external transaction evidence. Do not assume distributed atomicity. Use a durable payment record, idempotency keys, event records, transactional outbox where appropriate and reconciliation jobs. On a crash after submission, look up the transaction/payment by persisted reference before creating or submitting another transaction.

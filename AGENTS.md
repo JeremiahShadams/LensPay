@@ -6,6 +6,15 @@ Build **LensPay**, a camera-first visual agentic stablecoin payment platform. A 
 
 **Product promise:** *See it. Understand it. Pay it.*
 
+## 1.1 Long-term product vision (not MVP)
+
+The long-term LensPay product vision is a **multi-chain** payment platform supporting:
+
+1. **Cardano** — the current MVP target.
+2. **EVM-compatible networks**, with QDay Aevum as the initial planned EVM integration.
+
+This is an explicit product direction. However, **the current MVP remains Cardano-only**. Do not interpret the long-term multi-chain vision as permission to introduce EVM implementation into the current MVP. Any future decision to bring EVM into the MVP requires a separate explicit scope-change approval and updated acceptance criteria.
+
 Do not turn LensPay into a generic crypto wallet, an AI chatbot with a transfer button, an invoice OCR demo, or a static dashboard. The defining capability is a secure, auditable path from a real-world payment request to verified stablecoin settlement.
 
 ## 2. Non-negotiable trust model
