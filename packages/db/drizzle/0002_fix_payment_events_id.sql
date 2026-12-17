@@ -1,0 +1,1 @@
+ALTER TABLE "payment_events" ALTER COLUMN "id" SET DATA TYPE text;
