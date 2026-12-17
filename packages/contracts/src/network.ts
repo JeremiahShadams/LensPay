@@ -7,4 +7,8 @@ export interface NetworkConfig {
   id: NetworkId;
   name: string;
   explorerBaseUrl?: string;
+  /** Cardano network magic number (e.g. 2 for Preprod, 1 for Mainnet). */
+  networkMagic?: number;
+  /** Whether this is a test network. */
+  testnet?: boolean;
 }
