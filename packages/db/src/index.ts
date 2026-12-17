@@ -22,3 +22,8 @@ export { paymentIntentRepository } from './repositories/payment-intent.repositor
 export { paymentEventRepository } from './repositories/payment-event.repository';
 export { transactionRepository } from './repositories/transaction.repository';
 export { auditRecordRepository } from './repositories/audit-record.repository';
+export { userRepository } from './repositories/user.repository';
+export { sessionRepository } from './repositories/session.repository';
+export { accountRepository } from './repositories/account.repository';
+export { verificationRepository } from './repositories/verification.repository';
+export { invoiceRepository } from './repositories/invoice.repository';
