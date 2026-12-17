@@ -4,3 +4,5 @@ packages:
 allowBuilds:
   esbuild@0.21.5: true
   esbuild@0.28.2: true
+  chacha-native@2.0.3: true
+  msgpackr-extract@3.0.7: true
